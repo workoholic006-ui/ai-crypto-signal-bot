@@ -1,0 +1,54 @@
+
+import json
+import urllib.request
+
+BASE_URL = "https://contract.mexc.com/api/v1/contract/ticker"
+
+SYMBOLS = ["BTC_USDT", "SOL_USDT"]
+
+def get_market_data(symbol):
+    url = f"{BASE_URL}?symbol={symbol}"
+
+    try:
+        request = urllib.request.Request(
+            url,
+            headers={"User-Agent": "Crypto-AI-Signals-Bot"}
+        )
+
+        with urllib.request.urlopen(request, timeout=15) as response:
+            result = json.loads(response.read().decode())
+
+        if not result.get("success"):
+            print(f"{symbol}: API returned an unsuccessful response")
+            return
+
+        data = result.get("data")
+
+        if isinstance(data, list):
+            data = data[0] if data else None
+
+        if not data:
+            print(f"{symbol}: No market data available")
+            return
+
+        price = data.get("lastPrice")
+        print(f"{symbol} latest price: {price}")
+
+    except Exception as error:
+        print(f"{symbol} error: {error}")
+
+
+def main():
+    print("CRYPTO AI SIGNAL BOT")
+    print("===================")
+    print("Connecting to MEXC public market data...")
+
+    for symbol in SYMBOLS:
+        get_market_data(symbol)
+
+    print("===================")
+    print("Market data test completed.")
+
+
+if __name__ == "__main__":
+    main()
